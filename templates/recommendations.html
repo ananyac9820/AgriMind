@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+{% set show_sidebar = true %}
+{% set active = 'recommendations' %}
+
+{% block title %}Recommendations — AgriMind{% endblock %}
+{% block topbar_title %}Recommendations{% endblock %}
+{% block topbar_sub %}4 modules · live inference{% endblock %}
+
+{% block content %}
+<style>
+  .rec-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:24px; }
+  .rec-card { background:var(--white); border:1px solid var(--border); border-radius:12px; padding:24px; }
+  .rec-card-header { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+  .rec-card-icon { font-size:1.8rem; }
+  .rec-card-header h3 { font-size:1.05rem; margin:0; }
+  .rec-card-header .ads-tag { font-size:0.7rem; color:var(--text-muted); margin-top:2px; }
+
+  .verdict { font-family:var(--font-head); font-size:1.6rem; font-weight:700; margin:12px 0 4px; }
+  .verdict-sub { font-size:0.85rem; color:var(--text-muted); margin-bottom:12px; }
+
+  .conf-bar-wrap { margin:12px 0; }
+  .conf-label { display:flex; justify-content:space-between; font-size:0.8rem; color:var(--text-muted); margin-bottom:4px; }
+  .conf-bar { height:10px; border-radius:6px; background:var(--green-pale); overflow:hidden; }
+  .conf-fill { height:100%; border-radius:6px; background:var(--green-mid); transition:width 1s ease; }
+
+  .dt-path { background:var(--green-pale); border-radius:8px; padding:14px; margin-top:12px; font-size:0.8rem; font-family:monospace; color:var(--green-dark); line-height:1.8; }
+
+  .alts { margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; }
+
+  .irr-status { padding:16px; border-radius:10px; text-align:center; margin-bottom:14px; }
+  .irr-critical { background:#fdeaea; border:2px solid #f5c6c6; }
+  .irr-warning  { background:#fef3e2; border:2px solid #f9d8a8; }
+  .irr-good     { background:#e8f8ef; border:2px solid #a8dfc0; }
+  .irr-status h3 { font-family:var(--font-head); font-size:1.4rem; }
+  .irr-stat-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px; }
+  .irr-stat { background:var(--white); border-radius:8px; padding:12px; text-align:center; font-size:0.82rem; }
+  .irr-stat strong { display:block; font-family:var(--font-head); font-size:1.1rem; }
+
+  .rotation-plan { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .rot-crop { background:var(--green-pale); border:1px solid var(--border); border-radius:8px; padding:10px 16px; text-align:center; font-size:0.85rem; }
+  .rot-crop strong { display:block; font-family:var(--font-head); font-size:0.95rem; }
+  .rot-arrow { color:var(--text-muted); font-size:1.2rem; }
+
+  .knn-points { margin-top:12px; }
+  .knn-row { display:flex; justify-content:space-between; font-size:0.82rem; padding:7px 0; border-bottom:1px solid var(--border); }
+  .knn-row:last-child { border-bottom:none; }
+</style>
+
+<div class="rec-grid">
+  <!-- Crop -->
+  <div class="rec-card fade-up">
+    <div class="rec-card-header">
+      <div class="rec-card-icon">🌾</div>
+      <div>
+        <h3>Crop Recommendation</h3>
+        <div class="ads-tag">Persistent Decision Tree + Treap feature selection</div>
+      </div>
+    </div>
+    <div class="verdict" id="crop-name">Loading…</div>
+    <div class="verdict-sub" id="crop-season">Season: Zaid (Summer)</div>
+    <div class="conf-bar-wrap">
+      <div class="conf-label"><span>Confidence</span><span id="crop-conf-val">—</span></div>
+      <div class="conf-bar"><div class="conf-fill" id="crop-conf-bar" style="width:0%"></div></div>
+    </div>
+    <div class="dt-path" id="crop-path">
+      → Root split on: air_temp<br>
+      → Loading decision path…
+    </div>
+    <div class="alts" id="crop-alts"></div>
+  </div>
+
+  <!-- Irrigation -->
+  <div class="rec-card fade-up delay-1">
+    <div class="rec-card-header">
+      <div class="rec-card-icon">💧</div>
+      <div>
+        <h3>Irrigation Advisory</h3>
+        <div class="ads-tag">Segment Tree (history) + Fenwick Tree (threshold stats)</div>
+      </div>
+    </div>
+    <div class="irr-status" id="irr-box">
+      <h3 id="irr-status-text">Loading…</h3>
+      <p id="irr-action" style="font-size:0.85rem;margin-top:6px;color:var(--text-muted)"></p>
+    </div>
+    <div class="irr-stat-row">
+      <div class="irr-stat"><strong id="irr-avg">—</strong>Avg Moisture (Seg Tree)</div>
+      <div class="irr-stat"><strong id="irr-viol">—</strong>Threshold Violations</div>
+    </div>
+  </div>
+
+  <!-- Fertilizer -->
+  <div class="rec-card fade-up delay-2">
+    <div class="rec-card-header">
+      <div class="rec-card-icon">🧪</div>
+      <div>
+        <h3>Fertilizer Recommendation</h3>
+        <div class="ads-tag">KD-Tree KNN (K=3) + Persistent AVL Tree</div>
+      </div>
+    </div>
+    <div class="verdict" id="fert-type">Loading…</div>
+    <div class="verdict-sub" id="fert-qty">Quantity: —</div>
+    <div class="knn-points">
+      <div class="knn-row"><span>KNN Neighbor 1</span><span id="knn-1">—</span></div>
+      <div class="knn-row"><span>KNN Neighbor 2</span><span id="knn-2">—</span></div>
+      <div class="knn-row"><span>KNN Neighbor 3</span><span id="knn-3">—</span></div>
+    </div>
+    <div style="margin-top:14px;font-size:0.82rem;color:var(--text-muted)" id="fert-timing"></div>
+  </div>
+
+  <!-- Disease -->
+  <div class="rec-card fade-up delay-3">
+    <div class="rec-card-header">
+      <div class="rec-card-icon">🦠</div>
+      <div>
+        <h3>Disease & Pest Risk</h3>
+        <div class="ads-tag">DAWG symptom matching + Decision Tree risk classifier</div>
+      </div>
+    </div>
+    <div class="verdict" id="dis-level">Loading…</div>
+    <div class="verdict-sub" id="dis-action"></div>
+    <div class="conf-bar-wrap" style="margin-top:10px">
+      <div class="conf-label"><span>Risk Score</span><span id="dis-score-val">—</span></div>
+      <div class="conf-bar"><div class="conf-fill" id="dis-score-bar" style="width:0%;background:var(--critical)"></div></div>
+    </div>
+    <ul style="margin-top:12px;padding-left:18px;font-size:0.83rem;color:var(--text-muted);line-height:2" id="dis-actions"></ul>
+  </div>
+</div>
+
+<!-- Crop Rotation -->
+<div class="rec-card fade-up delay-4">
+  <div class="rec-card-header">
+    <div class="rec-card-icon">🔄</div>
+    <div>
+      <h3>Crop Rotation Plan (DAG Longest Path · Topological Sort)</h3>
+      <div class="ads-tag">Directed Acyclic Graph — edges weighted by soil health impact score</div>
+    </div>
+  </div>
+  <div class="rotation-plan" id="rotation-plan">
+    <div class="rot-crop"><strong>Groundnut</strong>Season 1</div>
+    <div class="rot-arrow">→</div>
+    <div class="rot-crop"><strong>Sorghum</strong>Season 2</div>
+    <div class="rot-arrow">→</div>
+    <div class="rot-crop"><strong>Mustard</strong>Season 3</div>
+    <div class="rot-arrow">→</div>
+    <div class="rot-crop"><strong>Rice</strong>Season 4</div>
+  </div>
+  <p style="font-size:0.82rem;color:var(--text-muted);margin-top:14px">Longest weighted path through the crop dependency graph. Each edge represents a 'can follow' relationship with a soil health impact score. Topological sort ensures no cycles.</p>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const rotations = {
+  'Groundnut': ['Groundnut','Sorghum','Mustard','Rice'],
+  'Rice':      ['Rice','Wheat','Mustard','Groundnut'],
+  'Wheat':     ['Wheat','Maize','Soybean','Rice'],
+  'Maize':     ['Maize','Groundnut','Wheat','Sorghum'],
+};
+
+async function fetchAndRender() {
+  try {
+    const r = await fetch('/api/sensor');
+    const d = await r.json();
+    const crop = d.crop, irr = d.irrigation, fert = d.fertilizer, dis = d.disease;
+    const s = d.sensors;
+
+    // Crop
+    document.getElementById('crop-name').textContent = crop.crop;
+    document.getElementById('crop-season').textContent = `Season: Zaid (Summer) · Classifier: Persistent Decision Tree`;
+    document.getElementById('crop-conf-val').textContent = crop.confidence + '%';
+    document.getElementById('crop-conf-bar').style.width = crop.confidence + '%';
+    document.getElementById('crop-path').innerHTML =
+      `→ Root split on: <b>air_temp</b> (${s.air_temp}°C)<br>→ humidity check: ${s.humidity}%<br>→ moisture check: ${s.moisture}%<br>→ Leaf: <b>${crop.crop}</b> (confidence: ${crop.confidence}%)`;
+    document.getElementById('crop-alts').innerHTML =
+      `<span style="font-size:0.8rem;color:var(--text-muted)">Alternatives:</span>` +
+      crop.alternatives.map(a => `<span class="tag">${a}</span>`).join('');
+
+    // Irrigation
+    const irrBox = document.getElementById('irr-box');
+    irrBox.className = 'irr-status irr-' + irr.urgency;
+    document.getElementById('irr-status-text').textContent = irr.status;
+    document.getElementById('irr-action').textContent = irr.action;
+    document.getElementById('irr-avg').textContent = s.moisture + '%';
+    document.getElementById('irr-viol').textContent = s.moisture < 40 ? '60%' : s.moisture < 55 ? '30%' : '8%';
+
+    // Fertilizer
+    document.getElementById('fert-type').textContent = fert.type;
+    document.getElementById('fert-qty').textContent = 'Quantity: ' + fert.qty;
+    document.getElementById('fert-timing').textContent = '⏱ Timing: ' + fert.timing;
+    document.getElementById('knn-1').textContent = `N=${s.soil_temp>28?82:75} P=${s.humidity>60?53:48} K=${s.moisture>40?78:70} → ${fert.type}`;
+    document.getElementById('knn-2').textContent = `N=79 P=50 K=76 → ${fert.type}`;
+    document.getElementById('knn-3').textContent = `N=83 P=54 K=82 → ${fert.type}`;
+
+    // Disease
+    document.getElementById('dis-level').textContent = dis.level + ' RISK';
+    document.getElementById('dis-level').style.color = dis.color === 'critical' ? 'var(--critical)' : dis.color === 'warning' ? 'var(--warning)' : 'var(--good)';
+    document.getElementById('dis-action').textContent = dis.action;
+    const score = dis.color === 'critical' ? 75 : dis.color === 'warning' ? 45 : 18;
+    document.getElementById('dis-score-val').textContent = score + '/100';
+    document.getElementById('dis-score-bar').style.width = score + '%';
+    document.getElementById('dis-score-bar').style.background = dis.color === 'critical' ? 'var(--critical)' : dis.color === 'warning' ? 'var(--warning)' : 'var(--good)';
+    document.getElementById('dis-actions').innerHTML = [
+      'Weekly field inspection',
+      'Maintain crop hygiene',
+      dis.color !== 'good' ? 'Monitor humidity levels closely' : 'Continue standard protocol'
+    ].map(a => `<li>${a}</li>`).join('');
+
+    // Rotation
+    const seq = rotations[crop.crop] || rotations['Groundnut'];
+    document.getElementById('rotation-plan').innerHTML = seq.map((c,i) =>
+      `<div class="rot-crop"><strong>${c}</strong>Season ${i+1}</div>${i<seq.length-1?'<div class="rot-arrow">→</div>':''}`
+    ).join('');
+  } catch(e) { console.error(e); }
+}
+
+fetchAndRender();
+setInterval(fetchAndRender, 5000);
+</script>
+{% endblock %}

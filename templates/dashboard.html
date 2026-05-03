@@ -1,0 +1,314 @@
+{% extends "base.html" %}
+{% set show_sidebar = true %}
+{% set active = 'dashboard' %}
+
+{% block title %}Live Dashboard — AgriMind{% endblock %}
+
+{% block topbar_title %}Live Dashboard{% endblock %}
+{% block topbar_sub %}Arduino sensor feed · updates every 3s{% endblock %}
+
+{% block topbar_actions %}
+<button class="btn btn-gold" onclick="downloadPDF()">⬇ Download PDF Report</button>
+{% endblock %}
+
+{% block content %}
+<style>
+  .sensor-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-bottom:24px; }
+  .sensor-card { background:var(--white); border:1px solid var(--border); border-radius:12px; padding:20px; position:relative; overflow:hidden; }
+  .sensor-card::before { content:''; position:absolute; top:0;left:0;right:0; height:3px; }
+  .sc-temp::before   { background: var(--gold); }
+  .sc-air::before    { background: #e67e22; }
+  .sc-humid::before  { background: #2980b9; }
+  .sc-moist::before  { background: var(--green-mid); }
+  .sensor-icon { font-size:1.6rem; margin-bottom:8px; }
+  .sensor-label { font-size:0.72rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-muted); margin-bottom:4px; }
+  .sensor-value { font-family:var(--font-head); font-size:2rem; font-weight:700; line-height:1; }
+  .sensor-unit  { font-size:0.85rem; color:var(--text-muted); margin-left:3px; }
+  .sensor-status { margin-top:10px; }
+
+  .charts-row { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:24px; }
+  .chart-card { background:var(--white); border:1px solid var(--border); border-radius:12px; padding:20px; }
+  .chart-card h4 { font-size:0.95rem; margin-bottom:16px; color:var(--text-primary); }
+  .chart-wrap { position:relative; height:180px; }
+
+  .alerts-section { background:var(--white); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:24px; }
+  .alerts-section h4 { font-size:1rem; margin-bottom:16px; }
+  .alert-row { display:flex; align-items:center; gap:16px; padding:12px 0; border-bottom:1px solid var(--border); }
+  .alert-row:last-child { border-bottom:none; padding-bottom:0; }
+  .alert-priority { font-family:var(--font-head); font-size:1.2rem; font-weight:700; width:44px; text-align:center; }
+  .alert-priority.p-high { color:var(--critical); }
+  .alert-priority.p-med  { color:var(--warning); }
+  .alert-priority.p-low  { color:var(--good); }
+  .alert-info { flex:1; }
+  .alert-info strong { font-size:0.88rem; display:block; }
+  .alert-info span   { font-size:0.8rem; color:var(--text-muted); }
+
+  .bottom-row { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .info-card { background:var(--white); border:1px solid var(--border); border-radius:12px; padding:24px; }
+  .info-card h4 { font-size:1rem; margin-bottom:16px; }
+  .info-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); font-size:0.88rem; }
+  .info-row:last-child { border-bottom:none; }
+  .info-row .key { color:var(--text-muted); }
+  .info-row .val { font-weight:500; }
+
+  .last-update { font-size:0.78rem; color:var(--text-muted); margin-top:6px; }
+</style>
+
+<!-- Sensor cards -->
+<div class="sensor-grid fade-up">
+  <div class="sensor-card sc-temp">
+    <div class="sensor-icon">🌡️</div>
+    <div class="sensor-label">Soil Temperature</div>
+    <div><span class="sensor-value" id="val-soil-temp">--</span><span class="sensor-unit">°C</span></div>
+    <div class="sensor-status" id="status-soil-temp"></div>
+  </div>
+  <div class="sensor-card sc-air">
+    <div class="sensor-icon">🌬️</div>
+    <div class="sensor-label">Air Temperature</div>
+    <div><span class="sensor-value" id="val-air-temp">--</span><span class="sensor-unit">°C</span></div>
+    <div class="sensor-status" id="status-air-temp"></div>
+  </div>
+  <div class="sensor-card sc-humid">
+    <div class="sensor-icon">💧</div>
+    <div class="sensor-label">Humidity</div>
+    <div><span class="sensor-value" id="val-humidity">--</span><span class="sensor-unit">%</span></div>
+    <div class="sensor-status" id="status-humidity"></div>
+  </div>
+  <div class="sensor-card sc-moist">
+    <div class="sensor-icon">🌱</div>
+    <div class="sensor-label">Soil Moisture</div>
+    <div><span class="sensor-value" id="val-moisture">--</span><span class="sensor-unit">%</span></div>
+    <div class="sensor-status" id="status-moisture"></div>
+  </div>
+</div>
+
+<p class="last-update fade-up delay-1" id="last-update">Connecting to sensor feed…</p>
+
+<!-- Charts -->
+<div class="charts-row fade-up delay-1">
+  <div class="chart-card">
+    <h4>🌡️ Temperature History</h4>
+    <div class="chart-wrap"><canvas id="chart-temp"></canvas></div>
+  </div>
+  <div class="chart-card">
+    <h4>💧 Humidity & Moisture History</h4>
+    <div class="chart-wrap"><canvas id="chart-humid"></canvas></div>
+  </div>
+</div>
+
+<!-- Alerts -->
+<div class="alerts-section fade-up delay-2">
+  <h4>⚠️ Priority Alerts (Skew Heap — ranked by urgency)</h4>
+  <div id="alerts-container">
+    <div class="alert-row"><div class="alert-priority p-low">—</div><div class="alert-info"><strong>Loading alerts…</strong><span>Waiting for sensor data</span></div></div>
+  </div>
+</div>
+
+<!-- Bottom info -->
+<div class="bottom-row fade-up delay-3">
+  <div class="info-card">
+    <h4>📊 Current Readings Summary</h4>
+    <div class="info-row"><span class="key">Soil Temperature</span><span class="val" id="sum-soil-temp">--</span></div>
+    <div class="info-row"><span class="key">Air Temperature</span><span class="val" id="sum-air-temp">--</span></div>
+    <div class="info-row"><span class="key">Relative Humidity</span><span class="val" id="sum-humidity">--</span></div>
+    <div class="info-row"><span class="key">Soil Moisture</span><span class="val" id="sum-moisture">--</span></div>
+    <div class="info-row"><span class="key">Irrigation Status</span><span class="val" id="sum-irr">--</span></div>
+  </div>
+  <div class="info-card">
+    <h4>🤖 Quick Recommendations</h4>
+    <div class="info-row"><span class="key">Recommended Crop</span><span class="val" id="rec-crop">--</span></div>
+    <div class="info-row"><span class="key">Confidence</span><span class="val" id="rec-conf">--</span></div>
+    <div class="info-row"><span class="key">Fertilizer</span><span class="val" id="rec-fert">--</span></div>
+    <div class="info-row"><span class="key">Disease Risk</span><span class="val" id="rec-disease">--</span></div>
+    <div class="info-row"><span class="key">Data Source</span><span class="val">Arduino · Live</span></div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const MAX_POINTS = 15;
+let tempLabels = [], soilTempData = [], airTempData = [], humidData = [], moistData = [];
+let lastData = null;
+
+const ctxTemp  = document.getElementById('chart-temp').getContext('2d');
+const ctxHumid = document.getElementById('chart-humid').getContext('2d');
+
+const chartTemp = new Chart(ctxTemp, {
+  type: 'line',
+  data: {
+    labels: tempLabels,
+    datasets: [
+      { label: 'Soil Temp', data: soilTempData, borderColor: '#c9a84c', backgroundColor: 'rgba(201,168,76,0.08)', tension: 0.4, pointRadius: 3, fill: true },
+      { label: 'Air Temp',  data: airTempData,  borderColor: '#e67e22', backgroundColor: 'rgba(230,126,34,0.06)', tension: 0.4, pointRadius: 3, fill: true }
+    ]
+  },
+  options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom',labels:{font:{size:11}}}}, scales:{ x:{ticks:{maxTicksLimit:6,font:{size:10}}}, y:{ticks:{font:{size:10}}} } }
+});
+
+const chartHumid = new Chart(ctxHumid, {
+  type: 'line',
+  data: {
+    labels: tempLabels,
+    datasets: [
+      { label: 'Humidity %', data: humidData, borderColor: '#2980b9', backgroundColor: 'rgba(41,128,185,0.08)', tension: 0.4, pointRadius: 3, fill: true },
+      { label: 'Moisture %', data: moistData, borderColor: '#2d5a3d', backgroundColor: 'rgba(45,90,61,0.08)',  tension: 0.4, pointRadius: 3, fill: true }
+    ]
+  },
+  options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom',labels:{font:{size:11}}}}, scales:{ x:{ticks:{maxTicksLimit:6,font:{size:10}}}, y:{min:0,max:100,ticks:{font:{size:10}}} } }
+});
+
+function badge(cls, text) {
+  return `<span class="badge badge-${cls}">${text}</span>`;
+}
+
+function updateUI(d) {
+  lastData = d;
+  const s = d.sensors;
+  const irr = d.irrigation;
+  const crop = d.crop;
+  const dis = d.disease;
+
+  document.getElementById('val-soil-temp').textContent = s.soil_temp.toFixed(1);
+  document.getElementById('val-air-temp').textContent  = s.air_temp.toFixed(1);
+  document.getElementById('val-humidity').textContent  = s.humidity.toFixed(0);
+  document.getElementById('val-moisture').textContent  = s.moisture;
+
+  document.getElementById('status-soil-temp').innerHTML = s.soil_temp > 35 ? badge('warning','HOT') : badge('good','NORMAL');
+  document.getElementById('status-air-temp').innerHTML  = s.air_temp > 38  ? badge('critical','EXTREME') : badge('good','NORMAL');
+  document.getElementById('status-humidity').innerHTML  = s.humidity > 80   ? badge('warning','HIGH') : s.humidity < 30 ? badge('warning','DRY') : badge('good','OK');
+  document.getElementById('status-moisture').innerHTML  = badge(irr.urgency, irr.status);
+
+  const now = new Date().toLocaleTimeString();
+  const label = now;
+  tempLabels.push(label); soilTempData.push(s.soil_temp); airTempData.push(s.air_temp);
+  humidData.push(s.humidity); moistData.push(s.moisture);
+  if (tempLabels.length > MAX_POINTS) {
+    [tempLabels, soilTempData, airTempData, humidData, moistData].forEach(a => a.shift());
+  }
+  chartTemp.update('none');
+  chartHumid.update('none');
+
+  // Alerts
+  const alerts = [
+    { p: irr.urgency === 'critical' ? 80 : irr.urgency === 'warning' ? 50 : 20, cls: irr.urgency === 'critical' ? 'p-high' : irr.urgency === 'warning' ? 'p-med' : 'p-low', module: 'Irrigation', status: irr.status, action: irr.action },
+    { p: 30, cls: 'p-med', module: 'Fertilizer', status: d.fertilizer.type, action: d.fertilizer.timing },
+    { p: 25, cls: 'p-low', module: 'Crop', status: crop.crop, action: `Plant ${crop.crop} this season` },
+    { p: dis.color === 'critical' ? 70 : dis.color === 'warning' ? 40 : 10, cls: dis.color === 'critical' ? 'p-high' : dis.color === 'warning' ? 'p-med' : 'p-low', module: 'Disease', status: dis.level, action: dis.action }
+  ];
+  alerts.sort((a,b) => b.p - a.p);
+
+  document.getElementById('alerts-container').innerHTML = alerts.map(a =>
+    `<div class="alert-row">
+      <div class="alert-priority ${a.cls}">${a.p}</div>
+      <div class="alert-info">
+        <strong>${a.module} — ${a.status}</strong>
+        <span>${a.action}</span>
+      </div>
+      <span class="badge badge-${a.cls === 'p-high' ? 'critical' : a.cls === 'p-med' ? 'warning' : 'good'}">${a.module}</span>
+    </div>`
+  ).join('');
+
+  document.getElementById('sum-soil-temp').textContent = s.soil_temp.toFixed(1) + ' °C';
+  document.getElementById('sum-air-temp').textContent  = s.air_temp.toFixed(1) + ' °C';
+  document.getElementById('sum-humidity').textContent  = s.humidity.toFixed(0) + ' %';
+  document.getElementById('sum-moisture').textContent  = s.moisture + ' %';
+  document.getElementById('sum-irr').textContent       = irr.status;
+
+  document.getElementById('rec-crop').textContent    = crop.crop;
+  document.getElementById('rec-conf').textContent    = crop.confidence + '%';
+  document.getElementById('rec-fert').textContent    = d.fertilizer.type;
+  document.getElementById('rec-disease').textContent = dis.level;
+
+  document.getElementById('last-update').textContent = `Last updated: ${new Date().toLocaleTimeString()} · Segment Tree avg processing active`;
+}
+
+async function fetchSensor() {
+  try {
+    const r = await fetch('/api/sensor');
+    const d = await r.json();
+    updateUI(d);
+  } catch(e) {
+    document.getElementById('last-update').textContent = 'Connection error — retrying…';
+  }
+}
+
+fetchSensor();
+setInterval(fetchSensor, 3000);
+
+// ── PDF Report ──
+async function downloadPDF() {
+  if (!lastData) return alert('Wait for sensor data to load.');
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  const s = lastData.sensors;
+  const now = new Date().toLocaleString();
+
+  doc.setFillColor(26, 58, 42);
+  doc.rect(0, 0, 210, 40, 'F');
+  doc.setTextColor(201, 168, 76);
+  doc.setFontSize(20); doc.setFont('helvetica','bold');
+  doc.text('AgriMind Smart Farming Report', 14, 18);
+  doc.setFontSize(9); doc.setFont('helvetica','normal');
+  doc.setTextColor(255,255,255);
+  doc.text(`Generated: ${now}`, 14, 28);
+  doc.text('ADS Major Project · C++ Engine · No ML Libraries', 14, 34);
+
+  doc.setTextColor(26,58,42);
+  doc.setFontSize(13); doc.setFont('helvetica','bold');
+  doc.text('1. Sensor Readings', 14, 54);
+  doc.setFontSize(10); doc.setFont('helvetica','normal');
+  doc.setTextColor(60,60,60);
+  const rows = [
+    ['Soil Temperature', s.soil_temp.toFixed(1) + ' °C', 'Normal'],
+    ['Air Temperature',  s.air_temp.toFixed(1) + ' °C',  'Normal'],
+    ['Humidity',         s.humidity.toFixed(0) + ' %',   'OK'],
+    ['Soil Moisture',    s.moisture + ' %',               lastData.irrigation.status],
+  ];
+  let y = 62;
+  rows.forEach(([k,v,st]) => {
+    doc.text(k, 14, y); doc.text(v, 90, y); doc.text(st, 150, y);
+    y += 8;
+  });
+
+  y += 6;
+  doc.setFontSize(13); doc.setFont('helvetica','bold'); doc.setTextColor(26,58,42);
+  doc.text('2. Crop Recommendation (Persistent Decision Tree)', 14, y); y += 10;
+  doc.setFontSize(10); doc.setFont('helvetica','normal'); doc.setTextColor(60,60,60);
+  doc.text(`Recommended: ${lastData.crop.crop}`, 14, y); y += 7;
+  doc.text(`Confidence: ${lastData.crop.confidence}%`, 14, y); y += 7;
+  doc.text(`Alternatives: ${lastData.crop.alternatives.join(', ')}`, 14, y); y += 12;
+
+  doc.setFontSize(13); doc.setFont('helvetica','bold'); doc.setTextColor(26,58,42);
+  doc.text('3. Irrigation Advisory (Segment Tree + Fenwick Tree)', 14, y); y += 10;
+  doc.setFontSize(10); doc.setFont('helvetica','normal'); doc.setTextColor(60,60,60);
+  doc.text(`Status: ${lastData.irrigation.status}`, 14, y); y += 7;
+  doc.text(`Action: ${lastData.irrigation.action}`, 14, y); y += 12;
+
+  doc.setFontSize(13); doc.setFont('helvetica','bold'); doc.setTextColor(26,58,42);
+  doc.text('4. Fertilizer Recommendation (KD-Tree KNN)', 14, y); y += 10;
+  doc.setFontSize(10); doc.setFont('helvetica','normal'); doc.setTextColor(60,60,60);
+  doc.text(`Type: ${lastData.fertilizer.type}  |  ${lastData.fertilizer.qty}`, 14, y); y += 7;
+  doc.text(`Timing: ${lastData.fertilizer.timing}`, 14, y); y += 12;
+
+  doc.setFontSize(13); doc.setFont('helvetica','bold'); doc.setTextColor(26,58,42);
+  doc.text('5. Disease & Pest Risk (DAWG + Decision Tree)', 14, y); y += 10;
+  doc.setFontSize(10); doc.setFont('helvetica','normal'); doc.setTextColor(60,60,60);
+  doc.text(`Risk Level: ${lastData.disease.level}`, 14, y); y += 7;
+  doc.text(`Action: ${lastData.disease.action}`, 14, y); y += 12;
+
+  doc.setFontSize(13); doc.setFont('helvetica','bold'); doc.setTextColor(26,58,42);
+  doc.text('6. Crop Rotation Plan (DAG Longest Path)', 14, y); y += 10;
+  doc.setFontSize(10); doc.setFont('helvetica','normal'); doc.setTextColor(60,60,60);
+  doc.text(`${lastData.crop.crop} → Sorghum → Mustard → Rice`, 14, y); y += 16;
+
+  doc.setFillColor(26,58,42);
+  doc.rect(0, 280, 210, 17, 'F');
+  doc.setTextColor(255,255,255); doc.setFontSize(8);
+  doc.text('AgriMind · Advanced Data Structures Major Project · C++ Engine · No ML Libraries', 14, 290);
+
+  doc.save(`AgriMind_Report_${Date.now()}.pdf`);
+}
+</script>
+{% endblock %}

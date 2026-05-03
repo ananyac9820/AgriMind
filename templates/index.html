@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+{% set show_sidebar = false %}
+
+{% block title %}AgriMind — Decision Tree Smart Farming System{% endblock %}
+
+{% block full_content %}
+<style>
+  .landing { font-family: var(--font-body); }
+
+  /* Nav */
+  .land-nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 60px; height: 70px;
+    background: rgba(26,58,42,0.97);
+    backdrop-filter: blur(8px);
+  }
+  .land-nav-logo { display: flex; align-items: center; gap: 12px; }
+  .land-nav-logo .lm { width: 36px; height: 36px; background: var(--gold); border-radius: 8px; display:flex;align-items:center;justify-content:center;font-size:18px; }
+  .land-nav-logo span { font-family: var(--font-head); color:#fff; font-size:1.3rem; }
+  .land-nav-links { display:flex; gap:32px; }
+  .land-nav-links a { color:rgba(255,255,255,0.7); font-size:0.88rem; transition:color 0.2s; }
+  .land-nav-links a:hover { color:#fff; }
+  .land-nav-cta { background:var(--gold); color:var(--green-dark); padding:8px 22px; border-radius:6px; font-size:0.85rem; font-weight:600; transition:all 0.2s; }
+  .land-nav-cta:hover { background:var(--gold-light); }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, var(--green-dark) 0%, #0f2318 50%, #1a3a2a 100%);
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 120px 40px 80px;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content:''; position:absolute; inset:0;
+    background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(201,168,76,0.08) 0%, transparent 70%);
+  }
+  .hero-tag {
+    display:inline-flex; align-items:center; gap:8px;
+    background:rgba(201,168,76,0.15); border:1px solid rgba(201,168,76,0.3);
+    color:var(--gold); padding:6px 18px; border-radius:20px;
+    font-size:0.78rem; letter-spacing:0.08em; text-transform:uppercase;
+    margin-bottom:28px; animation: fadeUp 0.6s ease both;
+  }
+  .hero h1 {
+    font-family: var(--font-head); color:#fff;
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    line-height: 1.18; max-width: 760px;
+    margin-bottom: 20px;
+    animation: fadeUp 0.6s ease 0.1s both;
+  }
+  .hero h1 em { color:var(--gold); font-style:normal; }
+  .hero p {
+    color:rgba(255,255,255,0.65); font-size:1.05rem;
+    max-width:560px; margin-bottom:38px;
+    animation: fadeUp 0.6s ease 0.2s both;
+  }
+  .hero-btns { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; animation: fadeUp 0.6s ease 0.3s both; }
+  .hero-btn-primary { background:var(--gold); color:var(--green-dark); padding:14px 32px; border-radius:8px; font-weight:600; font-size:0.95rem; transition:all 0.2s; }
+  .hero-btn-primary:hover { background:var(--gold-light); transform:translateY(-1px); }
+  .hero-btn-secondary { border:1px solid rgba(255,255,255,0.25); color:#fff; padding:14px 32px; border-radius:8px; font-size:0.95rem; transition:all 0.2s; }
+  .hero-btn-secondary:hover { border-color:rgba(255,255,255,0.5); background:rgba(255,255,255,0.05); }
+
+  /* Stats strip */
+  .stats-strip {
+    background: var(--green-dark); border-top: 1px solid rgba(255,255,255,0.08);
+    padding: 28px 60px;
+    display: grid; grid-template-columns: repeat(4,1fr); gap:20px;
+    animation: fadeUp 0.6s ease 0.4s both;
+  }
+  .stat-item { text-align:center; }
+  .stat-item .num { font-family:var(--font-head); font-size:2rem; color:var(--gold); font-weight:700; }
+  .stat-item .lbl { color:rgba(255,255,255,0.5); font-size:0.8rem; margin-top:2px; }
+
+  /* Sections */
+  .section { padding: 88px 60px; }
+  .section-alt { background: var(--white); }
+  .section-tag {
+    display:inline-block; background:var(--green-pale); color:var(--green-mid);
+    padding:4px 14px; border-radius:20px; font-size:0.75rem;
+    letter-spacing:0.08em; text-transform:uppercase; margin-bottom:14px;
+  }
+  .section h2 { font-family:var(--font-head); font-size:clamp(1.8rem,3vw,2.6rem); margin-bottom:10px; }
+  .section > p { color:var(--text-muted); font-size:1rem; max-width:600px; margin-bottom:48px; }
+
+  /* How it works */
+  .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:32px; }
+  .step { display:flex; gap:20px; }
+  .step-num { flex-shrink:0; width:44px; height:44px; border-radius:10px; background:var(--gold); color:var(--green-dark); font-family:var(--font-head); font-weight:700; font-size:1.1rem; display:flex;align-items:center;justify-content:center; }
+  .step h4 { font-family:var(--font-head); font-size:1rem; margin-bottom:6px; }
+  .step p { color:var(--text-muted); font-size:0.88rem; line-height:1.6; }
+
+  /* Modules grid */
+  .modules { display:grid; grid-template-columns:repeat(2,1fr); gap:24px; }
+  .module-card {
+    background:var(--white); border:1px solid var(--border); border-radius:14px;
+    padding:28px; display:flex; gap:18px; align-items:flex-start;
+    transition: box-shadow 0.2s, transform 0.2s;
+  }
+  .module-card:hover { box-shadow: 0 8px 32px rgba(26,58,42,0.1); transform:translateY(-2px); }
+  .module-icon { font-size:2rem; flex-shrink:0; }
+  .module-card h4 { font-family:var(--font-head); font-size:1.05rem; margin-bottom:6px; }
+  .module-card p { color:var(--text-muted); font-size:0.85rem; line-height:1.6; }
+  .module-tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .tag { background:var(--green-pale); color:var(--green-mid); padding:2px 10px; border-radius:12px; font-size:0.72rem; font-weight:500; }
+
+  /* Trust grid */
+  .trust-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+  .trust-card { background:var(--cream); border:1px solid var(--border); border-radius:12px; padding:24px; text-align:center; }
+  .trust-card .t-icon { font-size:2rem; margin-bottom:12px; }
+  .trust-card h4 { font-size:0.95rem; margin-bottom:6px; }
+  .trust-card p { color:var(--text-muted); font-size:0.82rem; }
+
+  /* ADS showcase */
+  .ads-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .ads-card { background:var(--green-pale); border:1px solid var(--border); border-radius:10px; padding:18px; }
+  .ads-card h5 { font-family:var(--font-head); font-size:0.9rem; color:var(--green-dark); margin-bottom:4px; }
+  .ads-card p { font-size:0.78rem; color:var(--text-muted); }
+
+  /* CTA section */
+  .cta-section { background:var(--green-dark); padding:88px 60px; text-align:center; }
+  .cta-section h2 { font-family:var(--font-head); color:#fff; font-size:2.2rem; margin-bottom:14px; }
+  .cta-section p { color:rgba(255,255,255,0.6); margin-bottom:36px; font-size:1rem; }
+  .cta-btns { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; }
+
+  /* Footer */
+  .footer { background:#0f2318; padding:32px 60px; display:flex; align-items:center; justify-content:space-between; }
+  .footer p { color:rgba(255,255,255,0.35); font-size:0.8rem; }
+</style>
+
+<div class="landing">
+  <!-- Nav -->
+  <nav class="land-nav">
+    <div class="land-nav-logo">
+      <div class="lm">🌾</div>
+      <span>AgriMind</span>
+    </div>
+    <div class="land-nav-links">
+      <a href="/dashboard">Dashboard</a>
+      <a href="/recommendations">Recommendations</a>
+      <a href="/how-it-works">How It Works</a>
+      <a href="/research">Research</a>
+      <a href="/about">About</a>
+    </div>
+    <a href="/dashboard" class="land-nav-cta">Open Dashboard</a>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-tag">🌾 ADS Major Project · C++ ML Engine · No Libraries</div>
+    <h1>Smart Farming Powered by<br><em>Hand-Built Data Structures</em></h1>
+    <p>AgriMind delivers real-time crop, irrigation, fertilizer, and disease recommendations using 9 custom Advanced Data Structures — all built from scratch in C++.</p>
+    <div class="hero-btns">
+      <a href="/dashboard" class="hero-btn-primary">📡 Live Dashboard</a>
+      <a href="/how-it-works" class="hero-btn-secondary">How It Works →</a>
+    </div>
+  </section>
+
+  <!-- Stats strip -->
+  <div class="stats-strip">
+    <div class="stat-item"><div class="num">4</div><div class="lbl">Advisory Modules</div></div>
+    <div class="stat-item"><div class="num">9</div><div class="lbl">ADS Structures</div></div>
+    <div class="stat-item"><div class="num">3</div><div class="lbl">ML Classifiers</div></div>
+    <div class="stat-item"><div class="num">0</div><div class="lbl">External ML Libraries</div></div>
+  </div>
+
+  <!-- How it works -->
+  <section class="section">
+    <div class="section-tag">How it works</div>
+    <h2>From Sensor to Recommendation<br>in Under 1 Second</h2>
+    <p>Real hardware, real algorithms, full explainability. Every decision traces back to a hand-built data structure.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div>
+          <h4>Sensor Data Collection</h4>
+          <p>Arduino reads soil temperature, air temp, humidity, and moisture every 3 seconds and streams JSON to the FastAPI bridge.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div>
+          <h4>C++ Engine Processing</h4>
+          <p>All 9 ADS structures process the data simultaneously — Segment Tree aggregates history, Fenwick Tree counts violations, Decision Tree classifies.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div>
+          <h4>Unified Recommendations</h4>
+          <p>Skew Heap merges priority alerts across all modules. The dashboard shows the most critical action at the top with full decision path explainability.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 Modules -->
+  <section class="section section-alt">
+    <div class="section-tag">Advisory Modules</div>
+    <h2>Four Domains,<br>One Unified System</h2>
+    <p>Simultaneous recommendations across every critical dimension of farm management.</p>
+    <div class="modules">
+      <div class="module-card">
+        <div class="module-icon">🌾</div>
+        <div>
+          <h4>Crop Recommendation</h4>
+          <p>Persistent Decision Tree trained on 2,200 records across 22 crops. Outputs best crop with confidence score and full decision path shown in the UI.</p>
+          <div class="module-tags"><span class="tag">Persistent DT</span><span class="tag">Treap</span><span class="tag">22 crops</span></div>
+        </div>
+      </div>
+      <div class="module-card">
+        <div class="module-icon">💧</div>
+        <div>
+          <h4>Irrigation Advisory</h4>
+          <p>Segment Tree aggregates the last N sensor readings. Fenwick Tree counts threshold violations. Outputs IRRIGATE NOW / HOLD / CRITICAL DRY alerts.</p>
+          <div class="module-tags"><span class="tag">Segment Tree</span><span class="tag">Fenwick Tree</span><span class="tag">Real-time</span></div>
+        </div>
+      </div>
+      <div class="module-card">
+        <div class="module-icon">🧪</div>
+        <div>
+          <h4>Fertilizer Recommendation</h4>
+          <p>KD-Tree KNN finds K nearest historical data points in k-dimensional NPK space. Ensemble comparison with Decision Tree as research contribution.</p>
+          <div class="module-tags"><span class="tag">KD-Tree</span><span class="tag">KNN K=3</span><span class="tag">Persistent AVL</span></div>
+        </div>
+      </div>
+      <div class="module-card">
+        <div class="module-icon">🦠</div>
+        <div>
+          <h4>Disease & Pest Risk</h4>
+          <p>DAWG matches typed symptom strings to disease database in O(string length). Decision Tree classifies risk level. DAWG is more memory-efficient than naive scan.</p>
+          <div class="module-tags"><span class="tag">DAWG</span><span class="tag">Naive Bayes</span><span class="tag">Risk scoring</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADS showcase -->
+  <section class="section">
+    <div class="section-tag">Data Structures</div>
+    <h2>9 Advanced Data Structures,<br>All Built From Scratch</h2>
+    <p>No scikit-learn. No ML libraries. Every algorithm is hand-implemented in C++ with justified ADS choices.</p>
+    <div class="ads-grid">
+      <div class="ads-card"><h5>Persistent Decision Tree</h5><p>Versions the trained model across seasons via path-copying. Models concept drift.</p></div>
+      <div class="ads-card"><h5>Treap</h5><p>Dynamic feature selection during training. O(log n) best-feature lookup replaces linear scan.</p></div>
+      <div class="ads-card"><h5>Segment Tree</h5><p>Range queries on sensor history. Average moisture over last 7 days in O(log n).</p></div>
+      <div class="ads-card"><h5>Fenwick Tree (BIT)</h5><p>Prefix sum queries. Counts how many recent readings violated a threshold.</p></div>
+      <div class="ads-card"><h5>Skew Heap</h5><p>Merges priority queues from all farm zones into a unified ranked alert list.</p></div>
+      <div class="ads-card"><h5>KD-Tree + KNN</h5><p>Partitions k-dimensional NPK space. Finds K nearest fertilizer training points.</p></div>
+      <div class="ads-card"><h5>Persistent AVL Tree</h5><p>Versions crop-soil compatibility data across seasons. O(log n) historical lookup.</p></div>
+      <div class="ads-card"><h5>DAWG</h5><p>Compresses symptom strings with shared suffix. O(string length) disease lookup.</p></div>
+      <div class="ads-card"><h5>DAG + Topological Sort</h5><p>Models crop rotation as a weighted DAG. Longest path gives optimal multi-season sequence.</p></div>
+    </div>
+  </section>
+
+  <!-- Trust signals -->
+  <section class="section section-alt">
+    <div class="section-tag">Why AgriMind</div>
+    <h2>Academically Defensible,<br>Demo-Ready</h2>
+    <div style="height:32px"></div>
+    <div class="trust-grid">
+      <div class="trust-card"><div class="t-icon">📈</div><h4>Full Explainability</h4><p>Decision tree path shown in UI for every recommendation. Even commercial tools rarely do this.</p></div>
+      <div class="trust-card"><div class="t-icon">🔬</div><h4>Real Hardware</h4><p>Arduino with DS18B20, DHT11, and YL-69 sensors. Live data, not simulated.</p></div>
+      <div class="trust-card"><div class="t-icon">⚡</div><h4>3 Classifiers Compared</h4><p>DT vs KNN vs Naive Bayes comparative study is the academic research contribution.</p></div>
+      <div class="trust-card"><div class="t-icon">🗂️</div><h4>Kaggle Datasets</h4><p>2,200 crop records + 1,000 fertilizer records. Panel-acceptable, well-documented sources.</p></div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <h2>See It Working Live</h2>
+    <p>Connect your Arduino and watch recommendations update in real time with full sensor history charts.</p>
+    <div class="cta-btns">
+      <a href="/dashboard" class="hero-btn-primary">📡 Open Live Dashboard</a>
+      <a href="/recommendations" class="hero-btn-secondary">View Recommendations →</a>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>AgriMind · Advanced Data Structures Major Project · C++ Engine · No ML Libraries</p>
+    <p style="color:rgba(255,255,255,0.25)">Built with 9 ADS structures · 3 classifiers · 4 modules</p>
+  </footer>
+</div>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% set show_sidebar = true %}
+{% set active = 'about' %}
+
+{% block title %}About — AgriMind{% endblock %}
+{% block topbar_title %}About{% endblock %}
+{% block topbar_sub %}team · tech stack · project context{% endblock %}
+
+{% block content %}
+<style>
+  .team-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:20px; margin-bottom:32px; }
+  .team-card { background:var(--white); border:1px solid var(--border); border-radius:12px; padding:24px; }
+  .team-avatar { width:52px; height:52px; border-radius:12px; background:var(--green-mid); display:flex; align-items:center; justify-content:center; font-size:1.4rem; margin-bottom:14px; }
+  .team-card h3 { font-size:1rem; margin-bottom:2px; }
+  .team-card .role { font-size:0.78rem; color:var(--gold); font-weight:500; margin-bottom:10px; }
+  .team-card p { font-size:0.82rem; color:var(--text-muted); line-height:1.7; }
+  .resp-tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+
+  .stack-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:32px; }
+  .stack-card { background:var(--white); border:1px solid var(--border); border-radius:10px; padding:20px; }
+  .stack-card h4 { font-size:0.9rem; margin-bottom:6px; }
+  .stack-card p { font-size:0.8rem; color:var(--text-muted); line-height:1.6; }
+  .stack-icon { font-size:1.6rem; margin-bottom:10px; }
+
+  .unique-section { background:var(--white); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:24px; }
+  .unique-section h3 { font-size:1.05rem; margin-bottom:16px; }
+  .unique-item { display:flex; gap:14px; padding:12px 0; border-bottom:1px solid var(--border); }
+  .unique-item:last-child { border-bottom:none; }
+  .unique-item .check { color:var(--good); font-size:1.1rem; flex-shrink:0; }
+  .unique-item h5 { font-size:0.88rem; margin-bottom:3px; }
+  .unique-item p { font-size:0.8rem; color:var(--text-muted); }
+
+  .pitch-box { background:var(--green-dark); border-radius:12px; padding:32px; text-align:center; color:#fff; }
+  .pitch-box p { font-family:var(--font-head); font-size:1.2rem; font-style:italic; line-height:1.5; color:rgba(255,255,255,0.9); }
+  .pitch-box span { color:var(--gold); }
+</style>
+
+<!-- Team -->
+<h2 class="section-heading fade-up">Team Responsibilities</h2>
+<p class="section-sub fade-up">Four members, four C++ module clusters, full ownership end-to-end.</p>
+
+<div class="team-grid fade-up delay-1">
+  <div class="team-card">
+    <div class="team-avatar">A</div>
+    <h3>Member A</h3>
+    <div class="role">ML Engine Lead</div>
+    <p>Persistent Decision Tree + Treap (training engine, feature selection). Recommendations Panel + Tree Visualizer UI screens.</p>
+    <div class="resp-tags">
+      <span class="tag">decision_tree.cpp</span><span class="tag">treap.cpp</span>
+      <span class="tag">DT Algorithm report</span>
+    </div>
+  </div>
+  <div class="team-card">
+    <div class="team-avatar">B</div>
+    <h3>Member B</h3>
+    <div class="role">Sensor Data Pipeline</div>
+    <p>Segment Tree + Fenwick Tree + KD-Tree KNN. History & Trends charts + Dashboard alerts UI. Comparative study report section.</p>
+    <div class="resp-tags">
+      <span class="tag">segment_tree.cpp</span><span class="tag">fenwick_tree.cpp</span>
+      <span class="tag">kd_tree.cpp</span>
+    </div>
+  </div>
+  <div class="team-card">
+    <div class="team-avatar">C</div>
+    <h3>Member C</h3>
+    <div class="role">Ensemble & Rotation</div>
+    <p>Skew Heap + DAG + Ensemble Voter. Alerts Panel + Crop Rotation Planner UI. Ensemble design + results report section.</p>
+    <div class="resp-tags">
+      <span class="tag">skew_heap.cpp</span><span class="tag">dag.cpp</span>
+      <span class="tag">Ensemble report</span>
+    </div>
+  </div>
+  <div class="team-card">
+    <div class="team-avatar">D</div>
+    <h3>Member D</h3>
+    <div class="role">System Integration</div>
+    <p>DAWG + Persistent AVL + Flask bridge. Symptom Checker + Season Comparison + full UI integration. Architecture + conclusion report.</p>
+    <div class="resp-tags">
+      <span class="tag">dawg.cpp</span><span class="tag">persistent_avl.cpp</span>
+      <span class="tag">Flask bridge</span>
+    </div>
+  </div>
+</div>
+
+<!-- Tech Stack -->
+<h2 class="section-heading fade-up">Technology Stack</h2>
+<div class="stack-grid fade-up delay-1">
+  <div class="stack-card"><div class="stack-icon">⚙️</div><h4>C++17 — Core Engine</h4><p>Full control, performance, ADS implementation from scratch. All 9 structures, 3 classifiers, main controller.</p></div>
+  <div class="stack-card"><div class="stack-icon">🐍</div><h4>Python + Flask — Bridge</h4><p>~50 lines of glue code. Receives HTTP, calls C++ binary, parses JSON. Zero ML logic in this layer.</p></div>
+  <div class="stack-card"><div class="stack-icon">🌐</div><h4>HTML + CSS + JS — Frontend</h4><p>7-page web application. Chart.js for live graphs. jsPDF for instant PDF report generation.</p></div>
+  <div class="stack-card"><div class="stack-icon">🔌</div><h4>Arduino Uno — Hardware</h4><p>DS18B20 (soil temp), DHT11 (air temp + humidity), YL-69 (soil moisture). JSON stream every 3 seconds.</p></div>
+  <div class="stack-card"><div class="stack-icon">📦</div><h4>JSON — Data Format</h4><p>Clean interface between C++ engine output, Flask bridge, and web frontend. No binary serialization needed.</p></div>
+  <div class="stack-card"><div class="stack-icon">📊</div><h4>Kaggle Datasets</h4><p>Crop Recommendation (2,200 records) + Fertilizer Prediction (~1,000 records). Standard, panel-acceptable sources.</p></div>
+</div>
+
+<!-- What makes it unique -->
+<div class="unique-section fade-up delay-2">
+  <h3>🏆 What Makes This Genuinely Unique</h3>
+  <div class="unique-item"><div class="check">✓</div><div><h5>Persistence models concept drift</h5><p>No other student project uses persistent trees to version a trained model across seasons.</p></div></div>
+  <div class="unique-item"><div class="check">✓</div><div><h5>Treap for live feature ranking</h5><p>Replaces naive linear scan with a dynamic self-organizing structure during training.</p></div></div>
+  <div class="unique-item"><div class="check">✓</div><div><h5>Segment Tree as a preprocessing layer</h5><p>Sensor history aggregation feeds richer features into the DT — not raw instantaneous values.</p></div></div>
+  <div class="unique-item"><div class="check">✓</div><div><h5>DAG longest path for crop rotation</h5><p>Topological sort applied to a real agronomic optimization problem.</p></div></div>
+  <div class="unique-item"><div class="check">✓</div><div><h5>Three classifiers compared from scratch</h5><p>Comparative study with accuracy, precision, recall, F1 is the research contribution.</p></div></div>
+  <div class="unique-item"><div class="check">✓</div><div><h5>Full explainability</h5><p>Decision path through the tree shown in the UI — something even commercial farm tools rarely do.</p></div></div>
+</div>
+
+<!-- Pitch -->
+<div class="pitch-box fade-up delay-3">
+  <p>"A smart farming advisor where every recommendation traces back to a <span>hand-built data structure</span> — no ML libraries, full explainability, three classifiers compared, nine ADS structures justified."</p>
+</div>
+
+{% endblock %}

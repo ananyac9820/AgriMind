@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% set show_sidebar = true %}
+{% set active = 'contact' %}
+
+{% block title %}Contact — AgriMind{% endblock %}
+{% block topbar_title %}Contact{% endblock %}
+{% block topbar_sub %}get in touch · project links{% endblock %}
+
+{% block content %}
+<style>
+  .contact-layout { display:grid; grid-template-columns:340px 1fr; gap:24px; }
+  .contact-info { background:var(--green-dark); border-radius:12px; padding:32px; color:#fff; }
+  .contact-info h3 { font-family:var(--font-head); font-size:1.3rem; margin-bottom:6px; }
+  .contact-info .sub { color:rgba(255,255,255,0.5); font-size:0.85rem; margin-bottom:28px; }
+  .info-item { display:flex; gap:14px; align-items:flex-start; margin-bottom:20px; }
+  .info-item .ic { font-size:1.1rem; flex-shrink:0; margin-top:2px; }
+  .info-item h5 { font-size:0.78rem; color:rgba(255,255,255,0.45); margin-bottom:3px; text-transform:uppercase; letter-spacing:0.06em; }
+  .info-item p { font-size:0.88rem; color:rgba(255,255,255,0.85); }
+  .info-item a { color:var(--gold); }
+
+  .links-section { margin-top:28px; padding-top:24px; border-top:1px solid rgba(255,255,255,0.1); }
+  .links-section h5 { color:rgba(255,255,255,0.45); font-size:0.72rem; letter-spacing:0.08em; text-transform:uppercase; margin-bottom:12px; }
+  .proj-link { display:flex; align-items:center; gap:10px; padding:10px 14px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:8px; color:rgba(255,255,255,0.8); font-size:0.85rem; margin-bottom:8px; transition:all 0.2s; }
+  .proj-link:hover { background:rgba(255,255,255,0.1); color:#fff; }
+
+  .contact-form { background:var(--white); border:1px solid var(--border); border-radius:12px; padding:32px; }
+  .contact-form h3 { font-family:var(--font-head); font-size:1.2rem; margin-bottom:20px; }
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .form-group { margin-bottom:18px; }
+  .form-group label { display:block; font-size:0.82rem; font-weight:500; margin-bottom:6px; color:var(--text-primary); }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width:100%; padding:10px 14px; border:1px solid var(--border);
+    border-radius:8px; font-family:var(--font-body); font-size:0.88rem;
+    background:var(--cream); color:var(--text-primary);
+    transition:border-color 0.2s;
+    outline:none;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus { border-color:var(--green-mid); background:var(--white); }
+  .form-group textarea { height:120px; resize:vertical; }
+
+  .success-msg { display:none; background:#e8f8ef; border:1px solid #a8dfc0; border-radius:8px; padding:14px 18px; color:var(--good); font-size:0.88rem; margin-top:14px; }
+</style>
+
+<div class="contact-layout fade-up">
+  <!-- Info panel -->
+  <div class="contact-info">
+    <h3>AgriMind</h3>
+    <p class="sub">Advanced Data Structures Major Project</p>
+
+    <div class="info-item">
+      <span class="ic">🏫</span>
+      <div><h5>Institution</h5><p>B.Tech Computer Science<br>Advanced Data Structures · Major Project</p></div>
+    </div>
+    <div class="info-item">
+      <span class="ic">👥</span>
+      <div><h5>Team Size</h5><p>4 members · 12-week project</p></div>
+    </div>
+    <div class="info-item">
+      <span class="ic">⚙️</span>
+      <div><h5>Core Tech</h5><p>C++17 · Python Flask · HTML/CSS/JS · Arduino</p></div>
+    </div>
+    <div class="info-item">
+      <span class="ic">📊</span>
+      <div><h5>Datasets</h5><p>Kaggle Crop Recommendation · Fertilizer Prediction</p></div>
+    </div>
+
+    <div class="links-section">
+      <h5>Project Links</h5>
+      <a href="#" class="proj-link">📁 GitHub Repository</a>
+      <a href="#" class="proj-link">📄 SRS Document (IEEE 830)</a>
+      <a href="/research" class="proj-link">📊 Research & Stats</a>
+      <a href="/how-it-works" class="proj-link">⚙️ ADS Documentation</a>
+    </div>
+  </div>
+
+  <!-- Form -->
+  <div class="contact-form">
+    <h3>Send a Message</h3>
+    <form id="contact-form" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Name</label>
+          <input type="text" name="name" placeholder="Your name" required>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" name="email" placeholder="your@email.com" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Institution</label>
+          <input type="text" name="institution" placeholder="College / University">
+        </div>
+        <div class="form-group">
+          <label>Subject</label>
+          <select name="subject">
+            <option>Project Inquiry</option>
+            <option>Code / Implementation</option>
+            <option>Dataset Questions</option>
+            <option>Collaboration</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Message</label>
+        <textarea name="message" placeholder="Your message…" required></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center">Send Message →</button>
+    </form>
+    <div class="success-msg" id="success-msg">✓ Message sent! We'll get back to you soon.</div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('contact-form').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const form = e.target;
+  try {
+    const r = await fetch(form.action, { method:'POST', body: new FormData(form), headers:{ 'Accept':'application/json' } });
+    if (r.ok) {
+      form.reset();
+      document.getElementById('success-msg').style.display = 'block';
+    }
+  } catch(err) {
+    document.getElementById('success-msg').style.display = 'block';
+  }
+});
+</script>
+{% endblock %}

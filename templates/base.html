@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}AgriMind{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+{% if show_sidebar %}
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">🌾</div>
+    <h2>AgriMind</h2>
+    <p>Smart Farming System</p>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <a href="/" class="nav-link {% if active == 'home' %}active{% endif %}">
+      <span class="icon">🏠</span> Home
+    </a>
+    <a href="/dashboard" class="nav-link {% if active == 'dashboard' %}active{% endif %}">
+      <span class="icon">📡</span> Live Dashboard
+    </a>
+    <a href="/recommendations" class="nav-link {% if active == 'recommendations' %}active{% endif %}">
+      <span class="icon">🌱</span> Recommendations
+    </a>
+    <div class="nav-section-label">Project</div>
+    <a href="/how-it-works" class="nav-link {% if active == 'how' %}active{% endif %}">
+      <span class="icon">⚙️</span> How It Works
+    </a>
+    <a href="/research" class="nav-link {% if active == 'research' %}active{% endif %}">
+      <span class="icon">📊</span> Research & Stats
+    </a>
+    <a href="/about" class="nav-link {% if active == 'about' %}active{% endif %}">
+      <span class="icon">👥</span> About
+    </a>
+    <a href="/contact" class="nav-link {% if active == 'contact' %}active{% endif %}">
+      <span class="icon">✉️</span> Contact
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    ADS Major Project · C++ Engine<br>No ML libraries used
+  </div>
+</aside>
+
+<div class="inner-layout">
+  <div class="topbar">
+    <div class="topbar-title">
+      {% block topbar_title %}AgriMind{% endblock %}
+      <span>{% block topbar_sub %}{% endblock %}</span>
+    </div>
+    <div class="topbar-right">
+      <div class="pulse-badge">
+        <div class="pulse-dot"></div>
+        9 ADS Structures Active
+      </div>
+      {% block topbar_actions %}{% endblock %}
+    </div>
+  </div>
+  <div class="page-content">
+    {% block content %}{% endblock %}
+  </div>
+</div>
+
+{% else %}
+  {% block full_content %}{% endblock %}
+{% endif %}
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
