@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 {% extends "base.html" %}
 {% set show_sidebar = false %}
 
@@ -284,3 +285,708 @@
   </footer>
 </div>
 {% endblock %}
+=======
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AgriMind — Smart Farming Advisory</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --dg:#0A3323; --mg:#839958; --mg2:#a8b87a;
+      --beige:#F7F4D5; --beige2:#ede9be;
+      --rosy:#D3968C; --rosy2:#f0c4bc;
+      --mid:#105666; --mid2:#1a7a94;
+      --white:#fff; --tm:#1a2e1a; --ts:#5a6e4a; --tl:#8a9e7a;
+      --brd:#dde8c8; --sh:0 2px 14px rgba(10,51,35,.09);
+      --r:12px; --rs:8px;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{font-size:15px}
+    body{font-family:'DM Sans',system-ui,sans-serif;background:var(--beige);color:var(--tm);min-height:100vh}
+
+    /* Header */
+    header{background:var(--dg);height:58px;position:sticky;top:0;z-index:200;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+    .hdr{max-width:1320px;margin:0 auto;height:100%;display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+    .logo{display:flex;align-items:center;gap:10px}
+    .logo-mark{color:var(--mg2);font-size:20px}
+    .logo-name{font-family:'DM Serif Display',serif;font-size:22px;color:#fff;letter-spacing:-.3px}
+    .logo-chip{font-size:10px;background:rgba(131,153,88,.3);border:1px solid rgba(131,153,88,.5);border-radius:20px;padding:2px 10px;color:var(--mg2);letter-spacing:.06em}
+    .hdr-r{display:flex;align-items:center;gap:10px}
+    .live-ind{display:flex;align-items:center;gap:6px;font-size:12px;color:rgba(255,255,255,.55)}
+    .live-dot{width:8px;height:8px;border-radius:50%;background:#555;transition:background .3s}
+    .live-ind.on .live-dot{background:#4ade80;box-shadow:0 0 6px #4ade80}
+    .live-ind.on{color:#4ade80}
+    .btn{border:none;border-radius:var(--rs);padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:opacity .15s,transform .1s}
+    .btn:active{transform:scale(.97)}
+    .btn-pri{background:var(--mg);color:#fff}.btn-pri:hover{opacity:.88}
+    .btn-dg{background:var(--dg);color:#fff}.btn-dg:hover{opacity:.88}
+    .btn-out{background:transparent;border:1px solid rgba(255,255,255,.35);color:rgba(255,255,255,.85)}.btn-out:hover{background:rgba(255,255,255,.1)}
+
+    /* Nav */
+    nav{background:var(--white);border-bottom:1px solid var(--brd);padding:0 24px;display:flex;position:sticky;top:58px;z-index:100}
+    .tb{background:none;border:none;border-bottom:2px solid transparent;padding:13px 18px;font-size:13px;font-weight:500;color:var(--ts);cursor:pointer;font-family:inherit;transition:color .15s,border-color .15s}
+    .tb:hover{color:var(--dg)}
+    .tb.on{color:var(--dg);border-bottom-color:var(--dg);font-weight:700}
+    .pane{display:none;max-width:1320px;margin:0 auto;padding:22px 20px 60px}
+    .pane.on{display:block}
+
+    /* Cards */
+    .card{background:var(--white);border:1px solid var(--brd);border-radius:var(--r);padding:20px;box-shadow:var(--sh)}
+    .tag{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--tl);margin-bottom:8px}
+    .chip{display:inline-flex;align-items:center;font-size:11px;font-weight:600;border-radius:20px;padding:2px 10px}
+    .chip-g{background:#dcfce7;color:#166534}
+    .chip-b{background:#dbeafe;color:#1e40af}
+    .chip-m{background:#eef3df;color:#3a5c1a}
+    .err{background:#fef2f2;border-left:4px solid var(--rosy);color:#991b1b;font-size:13px;padding:10px 24px;display:none}
+
+    /* Input strip */
+    .strip{background:var(--white);border:1px solid var(--brd);border-radius:var(--r);padding:16px 20px;margin-bottom:18px;box-shadow:var(--sh);display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+    .sf{display:flex;flex-direction:column;gap:5px;flex:1;min-width:90px}
+    .sf.w{flex:3;min-width:200px}
+    .sf label{font-size:10px;font-weight:700;color:var(--ts);text-transform:uppercase;letter-spacing:.05em}
+    input[type=number],input[type=text]{padding:7px 10px;border:1px solid var(--brd);border-radius:var(--rs);font-size:14px;font-family:inherit;background:var(--beige);color:var(--tm);width:100%}
+    input:focus{outline:none;border-color:var(--mg)}
+
+    /* Empty state */
+    .empty{text-align:center;padding:80px 0;color:var(--ts)}
+    .empty-ico{font-size:56px;margin-bottom:14px}
+    .empty-t{font-size:18px;font-weight:600;margin-bottom:6px}
+    .empty-s{font-size:13px;color:var(--tl)}
+
+    /* Gauges */
+    .gauges{display:flex;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+    .gauge{background:var(--white);border:1px solid var(--brd);border-radius:var(--r);padding:16px 12px 12px;text-align:center;flex:1;min-width:108px;box-shadow:var(--sh)}
+    .gw{position:relative;width:76px;height:76px;margin:0 auto 6px}
+    .gsv{width:76px;height:76px;transform:rotate(-90deg)}
+    .gbg{fill:none;stroke:var(--beige2);stroke-width:8}
+    .gfi{fill:none;stroke-width:8;stroke-linecap:round;transition:stroke-dasharray .7s ease}
+    .gval{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--dg)}
+    .glbl{font-size:10px;color:var(--ts);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+    .gunt{font-size:10px;color:var(--tl)}
+
+    /* Alert bar */
+    .abar{background:var(--white);border:1px solid var(--brd);border-radius:var(--r);padding:14px 18px;margin-bottom:18px;box-shadow:var(--sh)}
+    .pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+    .pill{display:flex;align-items:center;gap:7px;background:var(--beige);border:1px solid var(--brd);border-radius:20px;padding:5px 12px;font-size:12px}
+    .ppri{font-size:10px;font-weight:700;color:var(--tl)}
+    .pmod{font-size:11px;color:var(--ts)}
+    .pst{font-size:11px;font-weight:700;padding:1px 8px;border-radius:10px}
+
+    /* Module grid */
+    .mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-bottom:16px}
+    .mod{background:var(--white);border:1px solid var(--brd);border-top:3px solid var(--brd);border-radius:var(--r);padding:20px;box-shadow:var(--sh)}
+    .mtitle{font-family:'DM Serif Display',serif;font-size:26px;color:var(--dg);margin:8px 0;line-height:1.1}
+    .msub{font-size:13px;color:var(--ts);margin-bottom:5px}
+    .mbody{font-size:12px;color:var(--ts);line-height:1.6;margin-bottom:6px}
+    .malt{font-size:11px;color:var(--tl);margin-top:4px}
+    .mbadges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+    .mact{font-size:13px;font-weight:600;color:var(--tm);margin-bottom:8px}
+    .mstat{font-size:20px;font-weight:800;margin-bottom:6px}
+
+    /* DT path */
+    .dtp{background:var(--beige);border:1px solid var(--brd);border-radius:var(--rs);padding:10px 12px;margin-top:10px}
+    .dtrow{display:flex;align-items:flex-start;gap:7px;margin-bottom:5px}
+    .dtnum{width:18px;height:18px;border-radius:50%;background:var(--mg);color:#fff;font-size:9px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+    .dttxt{font-size:11px;color:var(--tm);font-family:monospace;line-height:1.5}
+
+    /* Irr stats */
+    .istats{display:flex;gap:10px;margin-top:12px}
+    .istat{flex:1;border-radius:var(--rs);padding:10px;text-align:center}
+    .istatv{font-size:20px;font-weight:800;color:var(--dg)}
+    .istatl{font-size:10px;color:var(--ts);margin-top:2px}
+
+    /* NPK bars */
+    .npks{margin:12px 0}
+    .npkr{margin-bottom:9px}
+    .npkhd{display:flex;justify-content:space-between;font-size:11px;font-weight:500;color:var(--ts);margin-bottom:3px}
+    .npktr{background:var(--beige2);border-radius:4px;height:7px}
+    .npkfi{border-radius:4px;height:7px;transition:width .7s ease}
+
+    /* Measures */
+    .mlist{list-style:none;margin-top:8px}
+    .mlist li{font-size:11px;color:var(--ts);padding:3px 0 3px 14px;position:relative}
+    .mlist li::before{content:"•";position:absolute;left:0;color:var(--dg);font-weight:700}
+
+    /* Rotation */
+    .rotcard{background:var(--white);border:1px solid var(--brd);border-radius:var(--r);padding:20px;margin-bottom:16px;box-shadow:var(--sh)}
+    .rotline{display:flex;align-items:center;flex-wrap:wrap;margin-top:12px}
+    .rotstop{display:flex;flex-direction:column;align-items:center;color:#fff;border-radius:var(--rs);padding:10px 18px;min-width:88px;text-align:center}
+    .rotsl{font-size:9px;opacity:.7;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+    .rotcr{font-size:14px;font-weight:700;margin-top:2px}
+    .rotarr{color:var(--mg);font-size:22px;padding:0 6px}
+
+    /* Soil card */
+    .soilcard{background:var(--white);border:1px solid var(--brd);border-radius:var(--r);padding:20px;box-shadow:var(--sh);margin-bottom:16px}
+    .soilmeta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+    .soilchip{background:var(--beige);border:1px solid var(--brd);border-radius:var(--rs);padding:6px 14px;font-size:12px;font-weight:500}
+    .soilgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px}
+
+    /* Form */
+    .formcard{background:var(--white);border:1px solid var(--brd);border-radius:var(--r);padding:28px;box-shadow:var(--sh);max-width:860px}
+    .formttl{font-family:'DM Serif Display',serif;font-size:22px;color:var(--dg);margin-bottom:20px}
+    .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+    .fg{display:flex;flex-direction:column;gap:6px}
+    .fg.w{grid-column:1/-1}
+    .fg label{font-size:12px;font-weight:600;color:var(--ts)}
+    .fg input{padding:9px 12px}
+
+    /* History */
+    .hwrap{width:100%;height:240px;position:relative;margin-bottom:20px}
+    .htblw{overflow-x:auto}
+    .htbl{width:100%;border-collapse:collapse;font-size:12px}
+    .htbl th{background:var(--dg);color:#fff;padding:8px 12px;text-align:left;font-weight:600;font-size:11px}
+    .htbl td{padding:7px 12px;border-bottom:1px solid var(--brd)}
+    .htbl tr:nth-child(even) td{background:var(--beige)}
+
+    /* ADS */
+    .adsgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+    .adsitem{background:var(--beige);border-radius:var(--rs);border-left:4px solid var(--mg);padding:14px 16px}
+    .adshd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+    .adsname{font-weight:700;font-size:13px;color:var(--dg)}
+    .adstags{display:flex;gap:5px;flex-wrap:wrap}
+    .adsmod{font-size:10px;font-weight:700;padding:1px 8px;border-radius:10px}
+    .adscx{font-size:10px;font-family:monospace;background:var(--white);border:1px solid var(--brd);border-radius:10px;padding:1px 8px;color:var(--mid)}
+    .adsdesc{font-size:11px;color:var(--ts);line-height:1.6}
+
+    @media(max-width:640px){
+      .mgrid,.fgrid,.adsgrid,.soilgrid{grid-template-columns:1fr}
+      .gauges{gap:8px}.gauge{min-width:90px}
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="hdr">
+    <div class="logo">
+      <span class="logo-mark">✦</span>
+      <span class="logo-name">AgriMind</span>
+      <span class="logo-chip">ADS Engine</span>
+    </div>
+    <div class="hdr-r">
+      <div class="live-ind" id="liveInd"><span class="live-dot"></span>&nbsp;Offline</div>
+      <button class="btn btn-out" style="font-size:12px;padding:5px 12px" id="btnLive" onclick="toggleLive()">Live Mode</button>
+      <button class="btn btn-pri" style="font-size:12px;padding:5px 12px" id="btnPdf" onclick="dlPdf()" style="display:none">⬇ PDF Report</button>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <button class="tb on" onclick="goTab('dashboard',this)">Dashboard</button>
+  <button class="tb" onclick="goTab('sensor',this)">Sensor Input</button>
+  <button class="tb" onclick="goTab('history',this)">History</button>
+  <button class="tb" onclick="goTab('ads',this)">ADS Details</button>
+</nav>
+
+<div class="err" id="err"></div>
+
+<!-- DASHBOARD -->
+<div class="pane on" id="pane-dashboard">
+  <div class="strip">
+    <div class="sf"><label>Soil °C</label><input type="number" id="q0" value="28.5" step="0.1"></div>
+    <div class="sf"><label>Air °C</label><input type="number" id="q1" value="32" step="0.1"></div>
+    <div class="sf"><label>Humidity %</label><input type="number" id="q2" value="41" step="1"></div>
+    <div class="sf"><label>Moisture %</label><input type="number" id="q3" value="35" step="1"></div>
+    <div class="sf w"><label>Symptoms (optional)</label><input type="text" id="q4" placeholder="e.g. yellow leaves, brown spots…"></div>
+    <button class="btn btn-dg" style="padding:10px 28px;font-size:14px;flex-shrink:0" onclick="doAnalyse()"><span id="anlbl">Analyse Farm</span></button>
+  </div>
+
+  <div class="empty" id="empty">
+    <div class="empty-ico">🌿</div>
+    <div class="empty-t">Enter sensor values and click Analyse</div>
+    <div class="empty-s">Connect Arduino and enable Live Mode for automatic updates every 5 seconds</div>
+  </div>
+
+  <div id="res" style="display:none">
+
+    <!-- GAUGES -->
+    <div class="gauges">
+      <div class="gauge">
+        <div class="gw"><svg class="gsv" viewBox="0 0 76 76"><circle class="gbg" cx="38" cy="38" r="30"/><circle class="gfi" id="gf0" cx="38" cy="38" r="30" stroke="#ea580c" stroke-dasharray="0 189"/></svg><div class="gval" id="gv0">—</div></div>
+        <div class="glbl">Soil Temp</div><div class="gunt">°C</div>
+      </div>
+      <div class="gauge">
+        <div class="gw"><svg class="gsv" viewBox="0 0 76 76"><circle class="gbg" cx="38" cy="38" r="30"/><circle class="gfi" id="gf1" cx="38" cy="38" r="30" stroke="#d97706" stroke-dasharray="0 189"/></svg><div class="gval" id="gv1">—</div></div>
+        <div class="glbl">Air Temp</div><div class="gunt">°C</div>
+      </div>
+      <div class="gauge">
+        <div class="gw"><svg class="gsv" viewBox="0 0 76 76"><circle class="gbg" cx="38" cy="38" r="30"/><circle class="gfi" id="gf2" cx="38" cy="38" r="30" stroke="#105666" stroke-dasharray="0 189"/></svg><div class="gval" id="gv2">—</div></div>
+        <div class="glbl">Humidity</div><div class="gunt">%</div>
+      </div>
+      <div class="gauge">
+        <div class="gw"><svg class="gsv" viewBox="0 0 76 76"><circle class="gbg" cx="38" cy="38" r="30"/><circle class="gfi" id="gf3" cx="38" cy="38" r="30" stroke="#0A3323" stroke-dasharray="0 189"/></svg><div class="gval" id="gv3">—</div></div>
+        <div class="glbl">Moisture</div><div class="gunt">%</div>
+      </div>
+      <div class="gauge">
+        <div class="gw"><svg class="gsv" viewBox="0 0 76 76"><circle class="gbg" cx="38" cy="38" r="30"/><circle class="gfi" id="gf4" cx="38" cy="38" r="30" stroke="#839958" stroke-dasharray="0 189"/></svg><div class="gval" id="gv4">—</div></div>
+        <div class="glbl">Soil pH</div><div class="gunt">pH</div>
+      </div>
+    </div>
+
+    <!-- ALERT BAR -->
+    <div class="abar">
+      <div class="tag">Priority Alerts — Skew Heap Ranked</div>
+      <div class="pills" id="pills"></div>
+    </div>
+
+    <!-- 4 MODULE CARDS -->
+    <div class="mgrid">
+
+      <div class="mod" id="modCrop" style="border-top-color:#839958">
+        <div class="tag">Crop Recommendation · Persistent Decision Tree</div>
+        <div class="mtitle" id="cropName">—</div>
+        <div class="mbadges" id="cropBadges"></div>
+        <div class="mbody" id="cropReason"></div>
+        <div class="malt" id="cropAlt"></div>
+        <div class="dtp">
+          <div class="tag" style="color:var(--mg);margin-bottom:6px">Decision Tree Path (ADS trace)</div>
+          <div id="dtSteps"></div>
+        </div>
+      </div>
+
+      <div class="mod" id="modIrr" style="border-top-color:#105666">
+        <div class="tag">Irrigation Advisory · Segment Tree + Fenwick Tree</div>
+        <div class="mstat" id="irrStatus">—</div>
+        <div class="mact" id="irrAction"></div>
+        <div class="mbody" id="irrReason"></div>
+        <div class="istats">
+          <div class="istat" style="background:var(--beige)">
+            <div class="istatv" id="irrAvg">—</div>
+            <div class="istatl">Avg Moisture (Segment Tree)</div>
+          </div>
+          <div class="istat" style="background:#fef2f2">
+            <div class="istatv" style="color:#dc2626" id="irrViol">—</div>
+            <div class="istatl">Violations (Fenwick BIT)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mod" id="modFert" style="border-top-color:#D3968C">
+        <div class="tag">Fertilizer · KD-Tree KNN (K=3)</div>
+        <div class="mtitle" id="fertType">—</div>
+        <div class="msub" id="fertQty"></div>
+        <div class="mbody" id="fertTiming"></div>
+        <div class="npks" id="npkBars"></div>
+        <div class="mbody" style="font-size:11px;color:var(--tl)" id="fertReason"></div>
+      </div>
+
+      <div class="mod" id="modDis" style="border-top-color:#0A3323">
+        <div class="tag">Disease &amp; Pest Risk · DAWG + Decision Tree</div>
+        <div class="mstat" id="disLevel">—</div>
+        <div class="mact" id="disPrimary"></div>
+        <div class="mbody" id="disAction"></div>
+        <div class="mbody" id="disReason"></div>
+        <ul class="mlist" id="disMeasures"></ul>
+      </div>
+
+    </div>
+
+    <!-- CROP ROTATION -->
+    <div class="rotcard">
+      <div class="tag">Crop Rotation Plan · DAG Topological Sort + Longest Weighted Path</div>
+      <div style="font-size:11px;color:var(--tl);margin-bottom:4px">Optimal multi-season sequence — edges weighted by soil health impact score, longest path found via topological relaxation</div>
+      <div class="rotline" id="rotLine"></div>
+    </div>
+
+    <!-- SOIL PARAMS -->
+    <div class="soilcard">
+      <div class="tag">Derived Soil Parameters</div>
+      <div class="soilmeta" id="soilMeta"></div>
+      <div class="soilgrid" id="soilGrid"></div>
+    </div>
+
+  </div><!-- /res -->
+</div>
+
+<!-- SENSOR INPUT -->
+<div class="pane" id="pane-sensor">
+  <div class="formcard">
+    <div class="formttl">Manual Sensor Input</div>
+    <div class="fgrid">
+      <div class="fg"><label>Soil Temperature (°C)</label><input type="number" id="f0" value="28.5" step="0.1"></div>
+      <div class="fg"><label>Air Temperature (°C)</label><input type="number" id="f1" value="32" step="0.1"></div>
+      <div class="fg"><label>Humidity (%)</label><input type="number" id="f2" value="41" step="1"></div>
+      <div class="fg"><label>Soil Moisture (%)</label><input type="number" id="f3" value="35" step="1"></div>
+      <div class="fg w"><label>Symptoms — describe what you observe</label><input type="text" id="f4" placeholder="e.g. yellow leaves at edges, brown spots on stem, wilting…"></div>
+    </div>
+    <button class="btn btn-dg" style="padding:11px 32px;font-size:14px;width:100%" onclick="fromForm()">Run Full Analysis</button>
+  </div>
+</div>
+
+<!-- HISTORY -->
+<div class="pane" id="pane-history">
+  <div class="card">
+    <div class="formttl">Sensor History</div>
+    <div id="histEmpty" style="color:var(--tl);text-align:center;padding:48px 0;font-size:14px">No readings yet. Run an analysis first.</div>
+    <div id="histData" style="display:none">
+      <div class="hwrap"><canvas id="hchart" style="width:100%;height:240px"></canvas></div>
+      <div class="htblw">
+        <table class="htbl">
+          <thead><tr><th>Time</th><th>Soil °C</th><th>Air °C</th><th>Humidity %</th><th>Moisture %</th><th>Crop</th><th>Irrigation</th><th>Risk</th></tr></thead>
+          <tbody id="htbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADS DETAILS -->
+<div class="pane" id="pane-ads">
+  <div class="card">
+    <div class="formttl">ADS Architecture — What Runs Under the Hood</div>
+    <div style="font-size:13px;color:var(--ts)">Every recommendation traces back to a specific C++ data structure. No ML libraries. No scikit-learn. All hand-implemented in C++17.</div>
+    <div class="adsgrid" id="adsGrid"></div>
+  </div>
+</div>
+
+<script>
+const CIRC = 2*Math.PI*30;
+const hist = [];
+let liveTimer = null;
+
+// ── Tabs ──────────────────────────────────────────────────────
+function goTab(name, el) {
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.tb').forEach(b => b.classList.remove('on'));
+  document.getElementById('pane-' + name).classList.add('on');
+  el.classList.add('on');
+  if (name === 'history') drawHist();
+  if (name === 'ads') buildADS();
+}
+
+// ── Live mode ─────────────────────────────────────────────────
+function toggleLive() {
+  const btn = document.getElementById('btnLive');
+  const ind = document.getElementById('liveInd');
+  if (liveTimer) {
+    clearInterval(liveTimer); liveTimer = null;
+    btn.textContent = 'Live Mode';
+    ind.className = 'live-ind';
+    ind.innerHTML = '<span class="live-dot"></span>&nbsp;Offline';
+  } else {
+    doAnalyse();
+    liveTimer = setInterval(doAnalyse, 5000);
+    btn.textContent = 'Stop Live';
+    ind.className = 'live-ind on';
+    ind.innerHTML = '<span class="live-dot"></span>&nbsp;Live';
+  }
+}
+
+// ── Values ────────────────────────────────────────────────────
+function qVals() {
+  return {
+    soil_temp: parseFloat(document.getElementById('q0').value)||0,
+    air_temp:  parseFloat(document.getElementById('q1').value)||0,
+    humidity:  parseFloat(document.getElementById('q2').value)||0,
+    moisture:  parseFloat(document.getElementById('q3').value)||0,
+    symptoms:  document.getElementById('q4').value||'',
+  };
+}
+
+function fromForm() {
+  const v = {
+    soil_temp: parseFloat(document.getElementById('f0').value)||0,
+    air_temp:  parseFloat(document.getElementById('f1').value)||0,
+    humidity:  parseFloat(document.getElementById('f2').value)||0,
+    moisture:  parseFloat(document.getElementById('f3').value)||0,
+    symptoms:  document.getElementById('f4').value||'',
+  };
+  document.getElementById('q0').value=v.soil_temp;
+  document.getElementById('q1').value=v.air_temp;
+  document.getElementById('q2').value=v.humidity;
+  document.getElementById('q3').value=v.moisture;
+  document.getElementById('q4').value=v.symptoms;
+  goTab('dashboard', document.querySelector('.tb'));
+  doAnalyse(v);
+}
+
+// ── Analyse ───────────────────────────────────────────────────
+async function doAnalyse(data) {
+  data = data || qVals();
+  document.getElementById('anlbl').textContent = 'Running engine…';
+  try {
+    const r = await fetch('/analyze', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(data)
+    });
+    const j = await r.json();
+    if (j.error) throw new Error(j.error);
+    clearErr();
+    renderAll(j, data);
+    hist.push({
+      time: new Date().toLocaleTimeString(),
+      soil_temp:data.soil_temp, air_temp:data.air_temp,
+      humidity:data.humidity, moisture:data.moisture,
+      crop:j.crop.recommendation,
+      irr:j.irrigation.status,
+      risk:j.disease.risk_level,
+    });
+  } catch(e) { showErr(e.message); }
+  document.getElementById('anlbl').textContent = 'Analyse Farm';
+}
+
+// ── PDF ───────────────────────────────────────────────────────
+async function dlPdf() {
+  const btn = document.getElementById('btnPdf');
+  btn.textContent = '⏳ Generating…';
+  try {
+    const r = await fetch('/report/pdf', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(qVals())
+    });
+    if (!r.ok) throw new Error(await r.text());
+    const blob = await r.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href=url; a.download='agrimind_report.pdf'; a.click();
+    URL.revokeObjectURL(url);
+  } catch(e) { showErr(e.message); }
+  btn.textContent = '⬇ PDF Report';
+}
+
+// ── Error ─────────────────────────────────────────────────────
+function showErr(m) { const e=document.getElementById('err'); e.textContent='Error: '+m; e.style.display='block'; }
+function clearErr() { document.getElementById('err').style.display='none'; }
+
+// ── Status colours ────────────────────────────────────────────
+const SC = {
+  'CRITICAL DRY':['#fef2f2','#dc2626'],
+  'IRRIGATE':    ['#fff7ed','#ea580c'],
+  'OPTIMAL':     ['#f0fdf4','#16a34a'],
+  'WATERLOGGED': ['#eff6ff','#2563eb'],
+  'MONITOR':     ['#fffbeb','#d97706'],
+  'HIGH':        ['#fef2f2','#dc2626'],
+  'MEDIUM':      ['#fffbeb','#d97706'],
+  'LOW':         ['#f0fdf4','#16a34a'],
+};
+function sc(s) { return SC[s]||['#f3f4f6','#555']; }
+
+// ── Render all ────────────────────────────────────────────────
+function renderAll(r, raw) {
+  document.getElementById('empty').style.display = 'none';
+  document.getElementById('res').style.display   = 'block';
+  document.getElementById('btnPdf').style.display = 'inline-block';
+  rGauges(r.sensor, r.derived_soil);
+  rAlerts(r.alerts);
+  rCrop(r.crop);
+  rIrr(r.irrigation);
+  rFert(r.fertilizer, r.derived_soil);
+  rDis(r.disease);
+  rRot(r.rotation_plan);
+  rSoil(r.derived_soil);
+}
+
+// ── Gauges ────────────────────────────────────────────────────
+function setG(i, val, max) {
+  const pct = Math.min(1, Math.max(0, val/max));
+  document.getElementById('gf'+i).setAttribute('stroke-dasharray', `${pct*CIRC} ${CIRC}`);
+  document.getElementById('gv'+i).textContent = typeof val==='number' ? val.toFixed(1) : val;
+}
+function rGauges(s, ds) {
+  setG(0, s.soil_temp, 50);
+  setG(1, s.air_temp,  50);
+  setG(2, s.humidity,  100);
+  setG(3, s.moisture,  100);
+  setG(4, ds.ph, 14);
+}
+
+// ── Alerts ────────────────────────────────────────────────────
+function rAlerts(alerts) {
+  document.getElementById('pills').innerHTML = alerts.map(a => {
+    const [bg,col] = sc(a.status);
+    return `<div class="pill">
+      <span class="ppri">P${a.priority}</span>
+      <span class="pst" style="background:${bg};color:${col}">${a.status}</span>
+      <span class="pmod">${a.module} — ${a.action}</span>
+    </div>`;
+  }).join('');
+}
+
+// ── Crop ──────────────────────────────────────────────────────
+function rCrop(c) {
+  document.getElementById('cropName').textContent   = c.recommendation;
+  document.getElementById('cropReason').textContent = c.reasoning;
+  document.getElementById('cropAlt').textContent    = 'Alternatives: ' + c.alternatives.join(', ');
+  document.getElementById('cropBadges').innerHTML   =
+    `<span class="chip chip-m">${c.season}</span>
+     <span class="chip chip-b">${c.confidence}% confidence</span>`;
+  document.getElementById('dtSteps').innerHTML = c.dt_path.map((s,i) =>
+    `<div class="dtrow"><div class="dtnum">${i+1}</div><div class="dttxt">${s}</div></div>`
+  ).join('');
+}
+
+// ── Irrigation ────────────────────────────────────────────────
+function rIrr(irr) {
+  const [bg,col] = sc(irr.status);
+  document.getElementById('irrStatus').textContent  = irr.status;
+  document.getElementById('irrStatus').style.color  = col;
+  document.getElementById('modIrr').style.borderTopColor = col;
+  document.getElementById('irrAction').textContent  = irr.action;
+  document.getElementById('irrReason').textContent  = irr.reasoning;
+  document.getElementById('irrAvg').textContent     = irr.avg_moisture.toFixed(1)+'%';
+  document.getElementById('irrViol').textContent    = irr.violation_pct+'%';
+}
+
+// ── Fertilizer ────────────────────────────────────────────────
+function rFert(fert, ds) {
+  document.getElementById('fertType').textContent   = fert.type;
+  document.getElementById('fertQty').textContent    = fert.quantity + ' · ' + fert.method;
+  document.getElementById('fertTiming').textContent = fert.timing;
+  document.getElementById('fertReason').textContent = fert.reasoning;
+  document.getElementById('npkBars').innerHTML = [
+    {l:'Nitrogen (N)',   v:ds.N, c:'#0A3323'},
+    {l:'Phosphorus (P)', v:ds.P, c:'#105666'},
+    {l:'Potassium (K)',  v:ds.K, c:'#839958'},
+  ].map(b =>
+    `<div class="npkr">
+      <div class="npkhd"><span>${b.l}</span><span>${Math.round(b.v)} kg/ha</span></div>
+      <div class="npktr"><div class="npkfi" style="width:${Math.min(100,b.v)}%;background:${b.c}"></div></div>
+    </div>`
+  ).join('');
+}
+
+// ── Disease ───────────────────────────────────────────────────
+function rDis(dis) {
+  const [bg,col] = sc(dis.risk_level);
+  document.getElementById('modDis').style.borderTopColor = col;
+  document.getElementById('modDis').style.background = bg;
+  document.getElementById('disLevel').textContent   = dis.risk_level + ' RISK';
+  document.getElementById('disLevel').style.color   = col;
+  document.getElementById('disPrimary').textContent = dis.primary_risk;
+  document.getElementById('disAction').textContent  = dis.action;
+  document.getElementById('disReason').textContent  = dis.reasoning;
+  document.getElementById('disMeasures').innerHTML  =
+    dis.preventive_measures.map(m=>`<li>${m}</li>`).join('');
+}
+
+// ── Rotation ─────────────────────────────────────────────────
+const RC = ['#0A3323','#105666','#839958','#4a6741','#2d7a5a'];
+function rRot(plan) {
+  document.getElementById('rotLine').innerHTML = plan.map((crop,i) =>
+    `<div class="rotstop" style="background:${RC[i%RC.length]}">
+      <div class="rotsl">Season ${i+1}</div>
+      <div class="rotcr">${crop}</div>
+    </div>${i<plan.length-1?'<div class="rotarr">→</div>':''}`
+  ).join('');
+}
+
+// ── Soil ──────────────────────────────────────────────────────
+function rSoil(ds) {
+  document.getElementById('soilMeta').innerHTML =
+    `<span class="soilchip">Type: ${ds.soil_type}</span>
+     <span class="soilchip">Stage: ${ds.growth_stage}</span>
+     <span class="soilchip">pH: ${parseFloat(ds.ph).toFixed(2)}</span>`;
+  document.getElementById('soilGrid').innerHTML = [
+    {l:'Nitrogen (N)',   v:ds.N,  max:100, c:'#0A3323'},
+    {l:'Phosphorus (P)', v:ds.P,  max:100, c:'#105666'},
+    {l:'Potassium (K)',  v:ds.K,  max:100, c:'#839958'},
+    {l:'pH index',       v:ds.ph, max:14,  c:'#D3968C'},
+  ].map(b =>
+    `<div class="npkr">
+      <div class="npkhd"><span>${b.l}</span><span>${typeof b.v==='number'?b.v.toFixed(1):b.v}</span></div>
+      <div class="npktr"><div class="npkfi" style="width:${Math.min(100,(b.v/b.max)*100)}%;background:${b.c}"></div></div>
+    </div>`
+  ).join('');
+}
+
+// ── History chart ─────────────────────────────────────────────
+function drawHist() {
+  const empty = document.getElementById('histEmpty');
+  const data  = document.getElementById('histData');
+  const tbody = document.getElementById('htbody');
+  if (!hist.length) { empty.style.display='block'; data.style.display='none'; return; }
+  empty.style.display='none'; data.style.display='block';
+
+  tbody.innerHTML = [...hist].reverse().map(r =>
+    `<tr><td>${r.time}</td><td>${r.soil_temp}</td><td>${r.air_temp}</td>
+     <td>${r.humidity}</td><td>${r.moisture}</td><td>${r.crop}</td>
+     <td>${r.irr}</td><td>${r.risk}</td></tr>`
+  ).join('');
+
+  const canvas = document.getElementById('hchart');
+  const W = canvas.parentElement.offsetWidth||800, H=240;
+  canvas.width=W; canvas.height=H;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,W,H);
+  const pad={t:20,r:20,b:36,l:40};
+  const gW=W-pad.l-pad.r, gH=H-pad.t-pad.b, n=hist.length;
+  const xs=i=>pad.l+(n>1?(i/(n-1))*gW:gW/2);
+  const ys=v=>pad.t+gH-(Math.min(100,Math.max(0,v))/100)*gH;
+
+  ctx.strokeStyle='#dde8c8'; ctx.lineWidth=0.5;
+  for(let i=0;i<=5;i++){
+    const y=pad.t+(gH/5)*i;
+    ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(W-pad.r,y);ctx.stroke();
+    ctx.fillStyle='#8a9e7a';ctx.font='10px DM Sans,sans-serif';
+    ctx.fillText(100-i*20,2,y+4);
+  }
+  hist.forEach((h,i)=>{
+    if(i%Math.max(1,Math.floor(n/7))===0){
+      ctx.fillStyle='#8a9e7a';ctx.font='10px DM Sans,sans-serif';
+      ctx.fillText(h.time,xs(i)-14,H-4);
+    }
+  });
+
+  const series=[
+    {k:'moisture',c:'#0A3323',l:'Moisture %'},
+    {k:'humidity',c:'#105666',l:'Humidity %'},
+    {k:'air_temp',c:'#D3968C',l:'Air °C'},
+    {k:'soil_temp',c:'#839958',l:'Soil °C'},
+  ];
+  series.forEach(s=>{
+    ctx.strokeStyle=s.c;ctx.lineWidth=2;ctx.lineJoin='round';
+    ctx.beginPath();
+    hist.forEach((h,i)=>i===0?ctx.moveTo(xs(i),ys(h[s.k])):ctx.lineTo(xs(i),ys(h[s.k])));
+    ctx.stroke();
+  });
+  let lx=pad.l;
+  series.forEach(s=>{
+    ctx.fillStyle=s.c;ctx.fillRect(lx,4,12,8);
+    ctx.fillStyle='#5a6e4a';ctx.font='10px DM Sans,sans-serif';
+    ctx.fillText(s.l,lx+15,12);lx+=90;
+  });
+}
+
+// ── ADS ───────────────────────────────────────────────────────
+const ADS=[
+  {name:'Persistent Decision Tree',mod:'Crop',col:'#0A3323',cx:'O(log n) predict',
+   desc:'Path-copying tree — every seasonal model version preserved. Query 2023 model vs 2025 model on the same inputs. Nodes store feature, threshold, class label, version tag. Trained from Kaggle crop dataset rules.'},
+  {name:'Treap',mod:'Feature Selection',col:'#105666',cx:'O(log n) insert',
+   desc:'Randomised BST satisfying BST order (by information gain) and Heap order (by random priority). Dynamically ranks which sensor feature splits the DT best at each node — replaces naive linear scan of all features.'},
+  {name:'Segment Tree',mod:'Irrigation',col:'#839958',cx:'O(log n) range query',
+   desc:'Sits over the last N sensor readings. Answers range queries: avg moisture last 7 days, peak temperature last 30 readings in O(log n). Aggregated values feed into the DT as richer features than raw instantaneous values.'},
+  {name:'Fenwick Tree (BIT)',mod:'Irrigation',col:'#4a6741',cx:'O(log n) prefix sum',
+   desc:'Counts how many of the last 100 moisture readings fell below threshold without re-scanning. Computes violation percentage for irrigation urgency scoring in O(log n) per query using prefix sums.'},
+  {name:'Skew Heap',mod:'Alert Merger',col:'#D3968C',cx:'O(log n) merge',
+   desc:'Each module generates its own alert priority queue. Skew Heap merges all queues in O(log n) — no rebuild needed. The dashboard always shows the single most critical action first, ranked by urgency score.'},
+  {name:'KD-Tree KNN',mod:'Fertilizer',col:'#d97706',cx:'O(log n) avg search',
+   desc:'6-dimensional BST over training data [N, P, K, pH, moisture, air_temp]. Given new farm parameters, finds K=3 nearest historical data points by Euclidean distance and majority-votes the fertilizer type.'},
+  {name:'DAG + Topological Sort',mod:'Crop Rotation',col:'#0891b2',cx:'O(V + E)',
+   desc:'Crops are nodes, "can follow" relationships are weighted directed edges (soil health score). Kahn\'s algorithm produces topological order, then longest-path relaxation finds the optimal 4-season rotation sequence.'},
+  {name:'DAWG / Prefix Map',mod:'Disease',col:'#7c3aed',cx:'O(|string|) lookup',
+   desc:'Compressed representation of all known disease symptom strings with shared suffix compression. Farmer\'s typed description matched in time linear to input string length regardless of disease database size.'},
+];
+
+function buildADS() {
+  const el = document.getElementById('adsGrid');
+  if (el.innerHTML) return;
+  el.innerHTML = ADS.map(a =>
+    `<div class="adsitem" style="border-left-color:${a.col}">
+      <div class="adshd">
+        <div class="adsname">${a.name}</div>
+        <div class="adstags">
+          <span class="adsmod" style="background:${a.col}22;color:${a.col}">${a.mod}</span>
+          <span class="adscx">${a.cx}</span>
+        </div>
+      </div>
+      <div class="adsdesc">${a.desc}</div>
+    </div>`
+  ).join('');
+}
+</script>
+</body>
+</html>
+>>>>>>> 16e2b253f418a8ad565e7ac3a6f4396e856da542
